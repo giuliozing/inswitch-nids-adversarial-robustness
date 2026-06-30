@@ -18,7 +18,7 @@ args = parser.parse_args()
 
 preprocessed_flows = []
 
-filelist = glob.glob('../data_preprocessed/*.data')
+filelist = glob.glob('data_preprocessed/*.data')
 
 
 NUMBER_OF_FEATURES = 11

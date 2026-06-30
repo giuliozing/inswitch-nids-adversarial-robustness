@@ -3,7 +3,7 @@ os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 import pandas as pd
 import numpy as np
 import tensorflow as tf
-import modelliScript.nn_not_quantized as nn
+import models.traffic_nn_full_precision as nn
 
 from keras.utils import to_categorical
 import sklearn.feature_selection as fs

@@ -23,25 +23,23 @@ The full-precision model (base accuracy 99.2%) collapses toward 0% (EAD) / 30%
 (Boundary) under perturbation, while the quantized model (base accuracy 98.5%) retains
 **88%** (EAD) and **77%** (Boundary) — staying above the random-noise baseline for EAD.
 
-| | EAD (white-box) | Boundary (black-box) |
-|---|---|---|
-| Full-precision | ![EAD](docs/figures/EAD_reduction.png) | ![Boundary](docs/figures/Boundary_reduction.png) |
+| EAD (white-box) | Boundary (black-box) |
+|---|---|
+| ![EAD](docs/figures/EAD_reduction.png) | ![Boundary](docs/figures/Boundary_reduction.png) |
 
 ## Repository structure
 
 ```
-modelliScript/        # DNN definitions (quantized + full-precision, 2-input building block)
-packetManagement/     # 5G-NIDD parsing & preprocessing into .hkl datasets
-performance/          # robust-accuracy results (JSON) used to draw the figures
-docs/figures/         # rendered result figures
-utils.py              # feature dictionary, scaling, normalization & padding
-addestraModello*.py   # training entry points (quantized / full-precision)
-EADAttack.py          # EAD white-box attack (foolbox)
-boundaryAttack.py     # Boundary black-box attack (foolbox)
-noiseTester.py        # Gaussian-noise robustness baseline
-LUT*.py               # LUT distillation + software LUT simulator
-plot*Noise.py / performancePlotter.py   # plotting
+models/            # DNN definitions (quantized + full-precision, 2-input building block)
+training/          # training entry points (quantized / full-precision)
+attacks/           # EAD, Boundary, Gaussian-noise baseline
+lut/               # LUT distillation + software LUT simulator
+data_pipeline/     # 5G-NIDD parsing & preprocessing into .hkl datasets
+docs/figures/      # rendered result figures
+utils.py           # feature dictionary, scaling, normalization & padding
 ```
+
+Each code folder is a Python package; run scripts as modules from the repository root.
 
 ## Setup
 
@@ -53,36 +51,28 @@ pip install -r requirements.txt   # Python 3.10
 ## Data (not included)
 
 The 5G-NIDD raw captures, the serialized `.hkl` datasets and the trained `.h5` models
-are **not committed** (size + dataset license). Download 5G-NIDD from its official
-source (Samarakoon et al., 2022 — IEEE DataPort / arXiv:2212.01298) and regenerate the
-artifacts with the workflow below.
+are **not committed** (size + dataset license; see `.gitignore`). Download 5G-NIDD from
+its official source (Samarakoon et al., 2022 — IEEE DataPort / arXiv:2212.01298) and
+regenerate the artifacts with the workflow below.
 
-## Reproducing the paper
+## How to run
 
-### Figures from the committed results (no GPU needed)
-The robust-accuracy curves used in the paper are committed under `performance/`
-(`modelloTCPCompleto*` = quantized, `modelloTCPNonQuantizzato*` = full-precision,
-`*Noise*` = Gaussian-noise baseline). Redraw them with:
+Run every script **as a module, from the repository root**:
 
 ```bash
-python performancePlotter.py     # accuracy vs perturbation magnitude
-python plotEADNoise.py           # EAD vs noise
-python plotBoundaryNoise.py      # Boundary vs noise
-```
-
-### Full pipeline (from raw captures)
-```bash
-python packetManagement/0_reader.py                                   # pcap -> per-flow .data
-python packetManagement/1_preprocessing.py --flow_length 1 --time_window 1   # -> .hkl
-python addestraModelloBinarioCompleto.py     # train quantized model
-python addestraModelloNonQuantizzato.py      # train full-precision model
-python EADAttack.py                          # white-box robustness
-python boundaryAttack.py                     # black-box robustness
-python noiseTester.py                        # noise baseline
+python -m data_pipeline.pcap_reader                                    # pcap -> per-flow .data
+python -m data_pipeline.preprocess --flow_length 1 --time_window 1     # -> .hkl
+python -m training.train_quantized       # train quantized model
+python -m training.train_full_precision  # train full-precision model
+python -m attacks.ead                    # white-box robustness (EAD)
+python -m attacks.boundary               # black-box robustness (Boundary)
+python -m attacks.noise_baseline         # Gaussian-noise baseline
+python -m lut.generate_lut               # distil model into LUT tables
 ```
 
 Some scripts prompt interactively for the model name and feature count so the same
-code serves the 2/6/8-bit and 2/6/8-feature variants.
+code serves the 2/6/8-bit and 2/6/8-feature variants. Data paths inside the scripts
+are relative to the repository root; adjust them to where you placed the dataset.
 
 ## Acknowledgements
 
