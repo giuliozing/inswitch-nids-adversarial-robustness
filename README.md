@@ -33,7 +33,6 @@ The full-precision model (base accuracy 99.2%) collapses toward 0% (EAD) / 30%
 models/            # DNN definitions (quantized + full-precision, 2-input building block)
 training/          # training entry points (quantized / full-precision)
 attacks/           # EAD, Boundary, Gaussian-noise baseline
-lut/               # LUT distillation + software LUT simulator
 data_pipeline/     # 5G-NIDD parsing & preprocessing into .hkl datasets
 docs/figures/      # rendered result figures
 utils.py           # feature dictionary, scaling, normalization & padding
@@ -67,7 +66,6 @@ python -m training.train_full_precision  # train full-precision model
 python -m attacks.ead                    # white-box robustness (EAD)
 python -m attacks.boundary               # black-box robustness (Boundary)
 python -m attacks.noise_baseline         # Gaussian-noise baseline
-python -m lut.generate_lut               # distil model into LUT tables
 ```
 
 Some scripts prompt interactively for the model name and feature count so the same
